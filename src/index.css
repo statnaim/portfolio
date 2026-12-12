@@ -1,0 +1,164 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Bricolage Grotesque', 'Noto Sans Bengali', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans Bengali', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --color-primary: #14B8A6;
+    --color-secondary: #3B82F6;
+    --color-accent: #0D9488;
+    --radius-card: 1rem;
+    --radius-btn: 0.75rem;
+    --section-py: 4.5rem;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  html[data-font-size="sm"] {
+    font-size: 15px;
+  }
+
+  html[data-font-size="lg"] {
+    font-size: 17px;
+  }
+
+  html[data-radius="sharp"] {
+    --radius-card: 0.375rem;
+    --radius-btn: 0.375rem;
+  }
+
+  html[data-radius="rounded"] {
+    --radius-card: 1rem;
+    --radius-btn: 0.75rem;
+  }
+
+  html[data-radius="soft"] {
+    --radius-card: 1.5rem;
+    --radius-btn: 1rem;
+  }
+
+  html[data-spacing="compact"] {
+    --section-py: 3rem;
+  }
+
+  html[data-spacing="comfortable"] {
+    --section-py: 4.5rem;
+  }
+
+  html[data-spacing="spacious"] {
+    --section-py: 6.25rem;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, code, pre, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-mono, code, pre {
+    font-family: var(--font-mono);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Customizer-driven surface & token helpers */
+.site-section {
+  padding-top: var(--section-py);
+  padding-bottom: var(--section-py);
+}
+
+.site-card {
+  border-radius: var(--radius-card);
+}
+
+html[data-card-style="elevated"] .site-card {
+  box-shadow: 0 12px 30px -12px rgba(2, 6, 23, 0.16);
+}
+
+html.dark[data-card-style="elevated"] .site-card {
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.55);
+}
+
+html[data-card-style="minimal"] .site-card {
+  border-color: transparent;
+}
+
+.site-btn-primary {
+  border-radius: var(--radius-btn);
+  background-color: var(--color-primary);
+  color: #0B1220;
+}
+
+.site-btn-primary:hover {
+  background-color: var(--color-accent);
+}
+
+html[data-btn-style="outline"] .site-btn-primary {
+  background-color: transparent;
+  border: 1.5px solid var(--color-primary);
+  color: var(--color-primary);
+}
+
+html[data-btn-style="outline"] .site-btn-primary:hover {
+  background-color: var(--color-primary);
+  color: #0B1220;
+}
+
+html[data-btn-style="soft"] .site-btn-primary {
+  background-color: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  color: var(--color-primary);
+}
+
+html[data-btn-style="soft"] .site-btn-primary:hover {
+  background-color: var(--color-primary);
+  color: #0B1220;
+}
+
+.site-btn-outline {
+  border-radius: var(--radius-btn);
+}
+
+.site-accent-text {
+  color: var(--color-primary);
+}
+
+.site-secondary-text {
+  color: var(--color-secondary);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 184, 166, 0.55);
+}

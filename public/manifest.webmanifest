@@ -1,0 +1,16 @@
+{
+  "name": "NAIM — Statistics & Data Science Portfolio",
+  "short_name": "NAIM",
+  "description": "Personal portfolio, research archive, and technical articles by NAIM, Department of Statistics, Khulna University.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B1220",
+  "theme_color": "#14B8A6",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

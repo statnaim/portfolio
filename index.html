@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NAIM – Statistics Student &amp; Aspiring Data Analyst</title>
+    <meta
+      name="description"
+      content="Portfolio of NAIM, Department of Statistics, Khulna University. Turning data into meaningful insights through statistics, R, Python, and research."
+    />
+    <meta
+      name="keywords"
+      content="NAIM, Statistics, Data Analyst, Khulna University, R Programming, Python, Statistical Research, Data Visualization"
+    />
+    <meta name="author" content="NAIM" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NAIM" />
+    <meta property="og:title" content="NAIM – Statistics Student &amp; Aspiring Data Analyst" />
+    <meta
+      property="og:description"
+      content="Turning Data into Meaningful Insights through Statistics, Programming and Research."
+    />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NAIM – Statistics Student &amp; Aspiring Data Analyst" />
+    <meta
+      name="twitter:description"
+      content="Turning Data into Meaningful Insights through Statistics, Programming and Research."
+    />
+
+    <!-- Favicon & Web Manifest -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0B1220" />
+
+    <!-- Google Fonts: Bricolage Grotesque, Plus Jakarta Sans, DM Sans, Manrope, Outfit, Noto Sans Bengali, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Schema.org Person Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "NAIM",
+        "jobTitle": "Statistics Student & Aspiring Data Analyst",
+        "description": "Turning Data into Meaningful Insights through Statistics, Programming and Research.",
+        "affiliation": {
+          "@type": "CollegeOrUniversity",
+          "name": "Khulna University",
+          "department": "Department of Statistics"
+        },
+        "knowsAbout": [
+          "Data Analysis",
+          "Statistics",
+          "Statistical Computing",
+          "Research",
+          "Data Visualization",
+          "R Programming",
+          "Python",
+          "Microsoft Excel",
+          "Web Development"
+        ]
+      }
+    </script>
+
+    <!-- Prevent theme flash on initial load -->
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('naim_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = savedTheme || (prefersDark ? 'dark' : 'dark');
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+          var savedLang = localStorage.getItem('naim_lang');
+          if (savedLang === 'bn') {
+            document.documentElement.lang = 'bn';
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F8FAFC] text-[#1E293B] dark:bg-[#0B1220] dark:text-slate-100 antialiased selection:bg-[#14B8A6]/25 selection:text-[#14B8A6]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

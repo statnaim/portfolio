@@ -1,0 +1,323 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator allowlist record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 150 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "UserRecord": {
+      "title": "UserRecord",
+      "description": "User account record storing role metadata without exposing PII publicly.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["admin", "viewer"] },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "PortfolioProfile": {
+      "title": "PortfolioProfile",
+      "description": "Public portfolio owner profile, biography, hero text, media, and public contact links.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "nameBn": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "titleBn": { "type": "string", "minLength": 0, "maxLength": 180 },
+        "tagline": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "taglineBn": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "intro": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "introBn": { "type": "string", "minLength": 0, "maxLength": 800 },
+        "bio": { "type": "string", "minLength": 0, "maxLength": 3000 },
+        "bioBn": { "type": "string", "minLength": 0, "maxLength": 4000 },
+        "academicBackground": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "academicBackgroundBn": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "careerObjectives": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "careerObjectivesBn": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "researchInterests": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "researchInterestsBn": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "strengths": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "strengthsBn": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "profileImage": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "heroBgImage": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 150 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "whatsapp": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "linkedinUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "githubUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "cvUrl": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "title", "tagline", "updatedAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Metadata record for uploaded images and PDFs stored in Firebase Storage.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "storagePath": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "mimeType": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "sizeBytes": { "type": "number" },
+        "folder": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "url", "mimeType", "sizeBytes", "folder", "createdAt", "updatedAt"]
+    },
+    "SkillItem": {
+      "title": "SkillItem",
+      "description": "Skill entry with dynamic category and optional editable proficiency indicator.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "nameBn": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "categoryBn": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "proficiency": { "type": "number" },
+        "showProficiency": { "type": "boolean" },
+        "order": { "type": "number" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "showProficiency", "order", "published", "createdAt", "updatedAt"]
+    },
+    "ProjectItem": {
+      "title": "ProjectItem",
+      "description": "Portfolio project case study with problem, solution, results, tools, and status workflow.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "titleBn": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "descriptionBn": { "type": "string", "minLength": 0, "maxLength": 800 },
+        "problem": { "type": "string", "minLength": 0, "maxLength": 2500 },
+        "problemBn": { "type": "string", "minLength": 0, "maxLength": 3000 },
+        "solution": { "type": "string", "minLength": 0, "maxLength": 2500 },
+        "solutionBn": { "type": "string", "minLength": 0, "maxLength": 3000 },
+        "results": { "type": "string", "minLength": 0, "maxLength": 2500 },
+        "resultsBn": { "type": "string", "minLength": 0, "maxLength": 3000 },
+        "tools": { "type": "array" },
+        "category": { "type": "string", "enum": ["Data Analysis", "Statistical Analysis", "R Programming", "Python", "Excel", "Web Development", "Research"] },
+        "projectDate": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "imageUrl": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "demoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "sourceUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "featured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published", "unpublished"] },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "description", "category", "tools", "featured", "published", "createdAt", "updatedAt"]
+    },
+    "ResearchItem": {
+      "title": "ResearchItem",
+      "description": "Academic research entry, working paper, or publication.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "titleBn": { "type": "string", "minLength": 0, "maxLength": 280 },
+        "abstract": { "type": "string", "minLength": 10, "maxLength": 5000 },
+        "abstractBn": { "type": "string", "minLength": 0, "maxLength": 6000 },
+        "authors": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "publicationDate": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "publicationName": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "doi": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "publicationUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "pdfUrl": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "keywords": { "type": "array" },
+        "references": { "type": "array" },
+        "status": { "type": "string", "enum": ["Published", "Working Paper", "Under Review", "Unpublished Draft"] },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "abstract", "authors", "category", "status", "keywords", "references", "published", "createdAt", "updatedAt"]
+    },
+    "BlogArticle": {
+      "title": "BlogArticle",
+      "description": "Markdown-enabled blog article with bilingual fields and draft/publish/unpublish workflow.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "titleBn": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "excerpt": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "excerptBn": { "type": "string", "minLength": 0, "maxLength": 800 },
+        "content": { "type": "string", "minLength": 10, "maxLength": 25000 },
+        "contentBn": { "type": "string", "minLength": 0, "maxLength": 30000 },
+        "coverImage": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tags": { "type": "array" },
+        "readingTimeMinutes": { "type": "number" },
+        "status": { "type": "string", "enum": ["published", "draft", "unpublished"] },
+        "featured": { "type": "boolean" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "excerpt", "content", "category", "tags", "readingTimeMinutes", "status", "createdAt", "updatedAt"]
+    },
+    "EducationItem": {
+      "title": "EducationItem",
+      "description": "Education timeline entry.",
+      "type": "object",
+      "properties": {
+        "degree": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "degreeBn": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "departmentBn": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "institution": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "institutionBn": { "type": "string", "minLength": 0, "maxLength": 220 },
+        "startYear": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "endYear": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "descriptionBn": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "coursework": { "type": "array" },
+        "order": { "type": "number" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["degree", "department", "institution", "coursework", "order", "published", "createdAt", "updatedAt"]
+    },
+    "CertificateItem": {
+      "title": "CertificateItem",
+      "description": "Verified certification record.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "titleBn": { "type": "string", "minLength": 0, "maxLength": 220 },
+        "issuer": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "issuerBn": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "date": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "imageUrl": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "pdfUrl": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "credentialUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "issuer", "published", "createdAt", "updatedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Private visitor contact submission readable only by verified admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 150 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "read", "createdAt"]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Privacy-conscious append-only visitor interaction event.",
+      "type": "object",
+      "properties": {
+        "eventType": {
+          "type": "string",
+          "enum": ["page_view", "section_view", "project_click", "research_pdf_click", "cv_download", "contact_submission"]
+        },
+        "page": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "contentId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "contentTitle": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "anonymousSessionId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventType", "page", "anonymousSessionId", "timestamp"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global site defaults, SEO metadata, visual customizer tokens, bilingual section overrides, and layout config.",
+      "type": "object",
+      "properties": {
+        "defaultTheme": { "type": "string", "enum": ["dark", "light"] },
+        "defaultLanguage": { "type": "string", "enum": ["en", "bn"] },
+        "seoTitle": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "seoDescription": { "type": "string", "minLength": 10, "maxLength": 260 },
+        "canonicalUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "customDomain": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "ogImageUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "design": { "type": "object" },
+        "contentOverrides": { "type": "object" },
+        "layout": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["defaultTheme", "defaultLanguage", "seoTitle", "seoDescription", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin allowlist entries for RBAC verification."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserRecord" },
+      "description": "User role records isolated from public access."
+    },
+    "/profile/{profileId}": {
+      "schema": { "$ref": "#/entities/PortfolioProfile" },
+      "description": "Portfolio owner public profile and editable sections."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Admin media library metadata for Firebase Storage files."
+    },
+    "/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/SkillItem" },
+      "description": "Editable skills, categories, and optional proficiency values."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectItem" },
+      "description": "Portfolio project case studies."
+    },
+    "/research/{researchId}": {
+      "schema": { "$ref": "#/entities/ResearchItem" },
+      "description": "Academic research entries and working papers."
+    },
+    "/blogs/{blogId}": {
+      "schema": { "$ref": "#/entities/BlogArticle" },
+      "description": "Blog articles with draft, published, and unpublished workflow."
+    },
+    "/education/{eduId}": {
+      "schema": { "$ref": "#/entities/EducationItem" },
+      "description": "Academic education timeline entries."
+    },
+    "/certificates/{certId}": {
+      "schema": { "$ref": "#/entities/CertificateItem" },
+      "description": "Verified certificates and credentials."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Private contact form submissions."
+    },
+    "/analytics/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Privacy-conscious append-only visitor events."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Site theme, visual customizer, layout, bilingual overrides, and SEO settings."
+    }
+  }
+}

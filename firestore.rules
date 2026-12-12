@@ -1,0 +1,347 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.token.email_verified == true &&
+        (
+          request.auth.token.email == 'hossainnaim171@gmail.com' ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isSafeUrl(val, maxLen) {
+      return val is string && val.size() <= maxLen && (
+        val.size() == 0 ||
+        val[0:1] == '/' ||
+        (val.size() >= 7 && val[0:7] == 'http://') ||
+        (val.size() >= 8 && val[0:8] == 'https://')
+      );
+    }
+
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    match /admins/{adminId} {
+      allow get: if request.auth != null && request.auth.token.email_verified == true && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId) && isAdmin() &&
+        request.resource.data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        request.resource.data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+        isValidId(request.resource.data.uid) &&
+        request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 150 &&
+        request.resource.data.role == 'admin' &&
+        request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && adminId != request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow get: if request.auth != null && request.auth.token.email_verified == true && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        request.resource.data.keys().hasAll(['uid', 'role', 'createdAt']) &&
+        request.resource.data.keys().hasOnly(['uid', 'role', 'displayName', 'createdAt']) &&
+        request.resource.data.uid is string && request.resource.data.uid.size() >= 1 && request.resource.data.uid.size() <= 128 &&
+        request.resource.data.role in ['admin', 'viewer'] &&
+        (!('displayName' in request.resource.data) || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 100)) &&
+        (resource == null
+          ? (isValidId(userId) && request.resource.data.createdAt == request.time)
+          : (request.resource.data.uid == resource.data.uid &&
+             request.resource.data.createdAt == resource.data.createdAt &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'displayName'])));
+      allow delete: if isAdmin();
+    }
+
+    match /media/{mediaId} {
+      allow get, list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        request.resource.data.keys().hasAll(['name', 'url', 'mimeType', 'sizeBytes', 'folder', 'createdAt', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly(['name', 'url', 'storagePath', 'mimeType', 'sizeBytes', 'folder', 'createdAt', 'updatedAt']) &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 180 &&
+        isSafeUrl(request.resource.data.url, 600) && request.resource.data.url.size() >= 1 &&
+        (!('storagePath' in request.resource.data) || (request.resource.data.storagePath is string && request.resource.data.storagePath.size() <= 300)) &&
+        request.resource.data.mimeType is string && request.resource.data.mimeType.size() >= 3 && request.resource.data.mimeType.size() <= 80 &&
+        request.resource.data.sizeBytes is number && request.resource.data.sizeBytes >= 0 && request.resource.data.sizeBytes <= 10485760 &&
+        request.resource.data.folder in ['profile', 'hero', 'media', 'projects', 'research', 'blog', 'certificates', 'cv'] &&
+        (resource == null
+          ? (isValidId(mediaId) && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time)
+          : (request.resource.data.createdAt == resource.data.createdAt && request.resource.data.updatedAt == request.time &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'url', 'storagePath', 'mimeType', 'sizeBytes', 'folder', 'updatedAt'])));
+      allow delete: if isAdmin();
+    }
+
+    match /profile/{profileId} {
+      allow get, list: if true;
+      allow create, update: if isAdmin() &&
+        request.resource.data.keys().hasAll(['name', 'title', 'tagline', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly([
+          'name', 'nameBn', 'title', 'titleBn', 'tagline', 'taglineBn',
+          'intro', 'introBn', 'bio', 'bioBn', 'academicBackground', 'academicBackgroundBn',
+          'careerObjectives', 'careerObjectivesBn', 'researchInterests', 'researchInterestsBn',
+          'strengths', 'strengthsBn', 'profileImage', 'heroBgImage', 'email', 'phone', 'whatsapp',
+          'linkedinUrl', 'githubUrl', 'cvUrl', 'updatedAt'
+        ]) &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 80 &&
+        request.resource.data.title is string && request.resource.data.title.size() >= 2 && request.resource.data.title.size() <= 140 &&
+        request.resource.data.tagline is string && request.resource.data.tagline.size() >= 2 && request.resource.data.tagline.size() <= 240 &&
+        (!('profileImage' in request.resource.data) || isSafeUrl(request.resource.data.profileImage, 600)) &&
+        (!('heroBgImage' in request.resource.data) || isSafeUrl(request.resource.data.heroBgImage, 600)) &&
+        (!('linkedinUrl' in request.resource.data) || isSafeUrl(request.resource.data.linkedinUrl, 300)) &&
+        (!('githubUrl' in request.resource.data) || isSafeUrl(request.resource.data.githubUrl, 300)) &&
+        (!('cvUrl' in request.resource.data) || isSafeUrl(request.resource.data.cvUrl, 600)) &&
+        request.resource.data.updatedAt == request.time &&
+        (resource != null || isValidId(profileId));
+      allow delete: if isAdmin();
+    }
+
+    match /skills/{skillId} {
+      allow get, list: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin() &&
+        request.resource.data.keys().hasAll(['name', 'category', 'showProficiency', 'order', 'published', 'createdAt', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly(['name', 'nameBn', 'category', 'categoryBn', 'proficiency', 'showProficiency', 'order', 'published', 'createdAt', 'updatedAt']) &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 80 &&
+        request.resource.data.category is string && request.resource.data.category.size() >= 2 && request.resource.data.category.size() <= 60 &&
+        (!('categoryBn' in request.resource.data) || (request.resource.data.categoryBn is string && request.resource.data.categoryBn.size() <= 80)) &&
+        (!('proficiency' in request.resource.data) || request.resource.data.proficiency == null || (request.resource.data.proficiency is number && request.resource.data.proficiency >= 0 && request.resource.data.proficiency <= 100)) &&
+        request.resource.data.showProficiency is bool &&
+        request.resource.data.order is number && request.resource.data.order >= 0 && request.resource.data.order <= 9999 &&
+        request.resource.data.published is bool &&
+        (resource == null
+          ? (isValidId(skillId) && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time)
+          : (request.resource.data.createdAt == resource.data.createdAt && request.resource.data.updatedAt == request.time &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'nameBn', 'category', 'categoryBn', 'proficiency', 'showProficiency', 'order', 'published', 'updatedAt'])));
+      allow delete: if isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow get, list: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin() &&
+        request.resource.data.keys().hasAll(['title', 'slug', 'description', 'category', 'tools', 'featured', 'published', 'createdAt', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly([
+          'title', 'titleBn', 'slug', 'description', 'descriptionBn',
+          'problem', 'problemBn', 'solution', 'solutionBn', 'results', 'resultsBn',
+          'tools', 'category', 'projectDate', 'imageUrl', 'demoUrl', 'sourceUrl',
+          'featured', 'status', 'published', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.title is string && request.resource.data.title.size() >= 2 && request.resource.data.title.size() <= 160 &&
+        request.resource.data.slug is string && request.resource.data.slug.size() >= 2 && request.resource.data.slug.size() <= 120 &&
+        request.resource.data.description is string && request.resource.data.description.size() >= 10 && request.resource.data.description.size() <= 600 &&
+        request.resource.data.tools is list && request.resource.data.tools.size() <= 15 &&
+        request.resource.data.category in ['Data Analysis', 'Statistical Analysis', 'R Programming', 'Python', 'Excel', 'Web Development', 'Research'] &&
+        (!('imageUrl' in request.resource.data) || isSafeUrl(request.resource.data.imageUrl, 600)) &&
+        (!('demoUrl' in request.resource.data) || isSafeUrl(request.resource.data.demoUrl, 500)) &&
+        (!('sourceUrl' in request.resource.data) || isSafeUrl(request.resource.data.sourceUrl, 500)) &&
+        (!('results' in request.resource.data) || (request.resource.data.results is string && request.resource.data.results.size() <= 2500)) &&
+        (!('resultsBn' in request.resource.data) || (request.resource.data.resultsBn is string && request.resource.data.resultsBn.size() <= 3000)) &&
+        request.resource.data.featured is bool &&
+        (!('status' in request.resource.data) || request.resource.data.status in ['draft', 'published', 'unpublished']) &&
+        request.resource.data.published is bool &&
+        (resource == null
+          ? (isValidId(projectId) && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time)
+          : (request.resource.data.createdAt == resource.data.createdAt && request.resource.data.updatedAt == request.time &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+               'title', 'titleBn', 'slug', 'description', 'descriptionBn',
+               'problem', 'problemBn', 'solution', 'solutionBn', 'results', 'resultsBn',
+               'tools', 'category', 'projectDate', 'imageUrl', 'demoUrl', 'sourceUrl',
+               'featured', 'status', 'published', 'updatedAt'
+             ])));
+      allow delete: if isAdmin();
+    }
+
+    match /research/{researchId} {
+      allow get, list: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin() &&
+        request.resource.data.keys().hasAll(['title', 'abstract', 'authors', 'category', 'status', 'keywords', 'references', 'published', 'createdAt', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly([
+          'title', 'titleBn', 'abstract', 'abstractBn', 'authors', 'category',
+          'publicationDate', 'publicationName', 'doi', 'publicationUrl', 'pdfUrl',
+          'keywords', 'references', 'status', 'published', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.title is string && request.resource.data.title.size() >= 2 && request.resource.data.title.size() <= 240 &&
+        request.resource.data.abstract is string && request.resource.data.abstract.size() >= 10 && request.resource.data.abstract.size() <= 5000 &&
+        request.resource.data.authors is string && request.resource.data.authors.size() >= 2 && request.resource.data.authors.size() <= 300 &&
+        request.resource.data.category is string && request.resource.data.category.size() >= 2 && request.resource.data.category.size() <= 80 &&
+        (!('publicationUrl' in request.resource.data) || isSafeUrl(request.resource.data.publicationUrl, 500)) &&
+        (!('pdfUrl' in request.resource.data) || isSafeUrl(request.resource.data.pdfUrl, 600)) &&
+        request.resource.data.keywords is list && request.resource.data.keywords.size() <= 12 &&
+        request.resource.data.references is list && request.resource.data.references.size() <= 30 &&
+        (request.resource.data.references.size() == 0 || (
+          request.resource.data.references[0] is map &&
+          request.resource.data.references[0].keys().hasAll(['label']) &&
+          request.resource.data.references[0].keys().hasOnly(['label', 'url']) &&
+          request.resource.data.references[0].label is string &&
+          (!('url' in request.resource.data.references[0]) || isSafeUrl(request.resource.data.references[0].url, 500))
+        )) &&
+        request.resource.data.status in ['Published', 'Working Paper', 'Under Review', 'Unpublished Draft'] &&
+        request.resource.data.published is bool &&
+        (resource == null
+          ? (isValidId(researchId) && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time)
+          : (request.resource.data.createdAt == resource.data.createdAt && request.resource.data.updatedAt == request.time &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+               'title', 'titleBn', 'abstract', 'abstractBn', 'authors', 'category',
+               'publicationDate', 'publicationName', 'doi', 'publicationUrl', 'pdfUrl',
+               'keywords', 'references', 'status', 'published', 'updatedAt'
+             ])));
+      allow delete: if isAdmin();
+    }
+
+    match /blogs/{blogId} {
+      allow get, list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() &&
+        request.resource.data.keys().hasAll(['title', 'slug', 'excerpt', 'content', 'category', 'tags', 'readingTimeMinutes', 'status', 'createdAt', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly([
+          'title', 'titleBn', 'slug', 'excerpt', 'excerptBn', 'content', 'contentBn',
+          'coverImage', 'category', 'tags', 'readingTimeMinutes', 'status', 'featured',
+          'publishedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.title is string && request.resource.data.title.size() >= 2 && request.resource.data.title.size() <= 200 &&
+        request.resource.data.slug is string && request.resource.data.slug.size() >= 2 && request.resource.data.slug.size() <= 140 &&
+        request.resource.data.excerpt is string && request.resource.data.excerpt.size() >= 10 && request.resource.data.excerpt.size() <= 600 &&
+        request.resource.data.content is string && request.resource.data.content.size() >= 10 && request.resource.data.content.size() <= 25000 &&
+        (!('contentBn' in request.resource.data) || (request.resource.data.contentBn is string && request.resource.data.contentBn.size() <= 30000)) &&
+        (!('coverImage' in request.resource.data) || isSafeUrl(request.resource.data.coverImage, 600)) &&
+        request.resource.data.category is string && request.resource.data.category.size() >= 2 && request.resource.data.category.size() <= 80 &&
+        request.resource.data.tags is list && request.resource.data.tags.size() <= 12 &&
+        request.resource.data.readingTimeMinutes is number && request.resource.data.readingTimeMinutes >= 1 && request.resource.data.readingTimeMinutes <= 180 &&
+        request.resource.data.status in ['published', 'draft', 'unpublished'] &&
+        (!('featured' in request.resource.data) || request.resource.data.featured is bool) &&
+        (!('publishedAt' in request.resource.data) || request.resource.data.publishedAt == null || request.resource.data.publishedAt is timestamp) &&
+        (resource == null
+          ? (isValidId(blogId) && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time)
+          : (request.resource.data.createdAt == resource.data.createdAt && request.resource.data.updatedAt == request.time &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+               'title', 'titleBn', 'slug', 'excerpt', 'excerptBn', 'content', 'contentBn',
+               'coverImage', 'category', 'tags', 'readingTimeMinutes', 'status', 'featured', 'publishedAt', 'updatedAt'
+             ])));
+      allow delete: if isAdmin();
+    }
+
+    match /education/{eduId} {
+      allow get, list: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin() &&
+        request.resource.data.keys().hasAll(['degree', 'department', 'institution', 'coursework', 'order', 'published', 'createdAt', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly([
+          'degree', 'degreeBn', 'department', 'departmentBn', 'institution', 'institutionBn',
+          'startYear', 'endYear', 'description', 'descriptionBn', 'coursework',
+          'order', 'published', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.degree is string && request.resource.data.degree.size() >= 2 && request.resource.data.degree.size() <= 160 &&
+        request.resource.data.department is string && request.resource.data.department.size() >= 2 && request.resource.data.department.size() <= 160 &&
+        request.resource.data.institution is string && request.resource.data.institution.size() >= 2 && request.resource.data.institution.size() <= 180 &&
+        request.resource.data.coursework is list && request.resource.data.coursework.size() <= 20 &&
+        request.resource.data.order is number && request.resource.data.order >= 0 && request.resource.data.order <= 9999 &&
+        request.resource.data.published is bool &&
+        (resource == null
+          ? (isValidId(eduId) && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time)
+          : (request.resource.data.createdAt == resource.data.createdAt && request.resource.data.updatedAt == request.time &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+               'degree', 'degreeBn', 'department', 'departmentBn', 'institution', 'institutionBn',
+               'startYear', 'endYear', 'description', 'descriptionBn', 'coursework',
+               'order', 'published', 'updatedAt'
+             ])));
+      allow delete: if isAdmin();
+    }
+
+    match /certificates/{certId} {
+      allow get, list: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin() &&
+        request.resource.data.keys().hasAll(['title', 'issuer', 'published', 'createdAt', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly([
+          'title', 'titleBn', 'issuer', 'issuerBn', 'date', 'imageUrl',
+          'pdfUrl', 'credentialUrl', 'published', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.title is string && request.resource.data.title.size() >= 2 && request.resource.data.title.size() <= 180 &&
+        request.resource.data.issuer is string && request.resource.data.issuer.size() >= 2 && request.resource.data.issuer.size() <= 160 &&
+        (!('imageUrl' in request.resource.data) || isSafeUrl(request.resource.data.imageUrl, 600)) &&
+        (!('pdfUrl' in request.resource.data) || isSafeUrl(request.resource.data.pdfUrl, 600)) &&
+        (!('credentialUrl' in request.resource.data) || isSafeUrl(request.resource.data.credentialUrl, 500)) &&
+        request.resource.data.published is bool &&
+        (resource == null
+          ? (isValidId(certId) && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time)
+          : (request.resource.data.createdAt == resource.data.createdAt && request.resource.data.updatedAt == request.time &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+               'title', 'titleBn', 'issuer', 'issuerBn', 'date', 'imageUrl',
+               'pdfUrl', 'credentialUrl', 'published', 'updatedAt'
+             ])));
+      allow delete: if isAdmin();
+    }
+
+    match /messages/{messageId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(messageId) &&
+        request.resource.data.keys().hasAll(['name', 'email', 'subject', 'message', 'read', 'createdAt']) &&
+        request.resource.data.keys().hasOnly(['name', 'email', 'subject', 'message', 'read', 'createdAt']) &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 100 &&
+        request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 150 &&
+        request.resource.data.subject is string && request.resource.data.subject.size() >= 2 && request.resource.data.subject.size() <= 200 &&
+        request.resource.data.message is string && request.resource.data.message.size() >= 10 && request.resource.data.message.size() <= 3000 &&
+        request.resource.data.read == false &&
+        request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() &&
+        request.resource.data.keys().hasAll(['name', 'email', 'subject', 'message', 'read', 'createdAt', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly(['name', 'email', 'subject', 'message', 'read', 'createdAt', 'updatedAt']) &&
+        request.resource.data.read is bool &&
+        request.resource.data.name == resource.data.name &&
+        request.resource.data.email == resource.data.email &&
+        request.resource.data.subject == resource.data.subject &&
+        request.resource.data.message == resource.data.message &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'updatedAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /analytics/{eventId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(eventId) &&
+        request.resource.data.keys().hasAll(['eventType', 'page', 'anonymousSessionId', 'timestamp']) &&
+        request.resource.data.keys().hasOnly(['eventType', 'page', 'contentId', 'contentTitle', 'anonymousSessionId', 'timestamp']) &&
+        request.resource.data.eventType in ['page_view', 'section_view', 'project_click', 'research_pdf_click', 'cv_download', 'contact_submission'] &&
+        request.resource.data.page is string && request.resource.data.page.size() >= 1 && request.resource.data.page.size() <= 120 &&
+        (!('contentId' in request.resource.data) || (request.resource.data.contentId is string && request.resource.data.contentId.size() <= 128)) &&
+        (!('contentTitle' in request.resource.data) || (request.resource.data.contentTitle is string && request.resource.data.contentTitle.size() <= 200)) &&
+        isValidId(request.resource.data.anonymousSessionId) && request.resource.data.anonymousSessionId.size() >= 4 && request.resource.data.anonymousSessionId.size() <= 64 &&
+        request.resource.data.timestamp == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow get, list: if true;
+      allow create, update: if isAdmin() &&
+        request.resource.data.keys().hasAll(['defaultTheme', 'defaultLanguage', 'seoTitle', 'seoDescription', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly([
+          'defaultTheme', 'defaultLanguage', 'seoTitle', 'seoDescription',
+          'canonicalUrl', 'customDomain', 'ogImageUrl',
+          'design', 'contentOverrides', 'layout', 'updatedAt'
+        ]) &&
+        request.resource.data.defaultTheme in ['dark', 'light'] &&
+        request.resource.data.defaultLanguage in ['en', 'bn'] &&
+        request.resource.data.seoTitle is string && request.resource.data.seoTitle.size() >= 5 && request.resource.data.seoTitle.size() <= 120 &&
+        request.resource.data.seoDescription is string && request.resource.data.seoDescription.size() >= 10 && request.resource.data.seoDescription.size() <= 260 &&
+        (!('canonicalUrl' in request.resource.data) || isSafeUrl(request.resource.data.canonicalUrl, 300)) &&
+        (!('customDomain' in request.resource.data) || (request.resource.data.customDomain is string && request.resource.data.customDomain.size() <= 160)) &&
+        (!('ogImageUrl' in request.resource.data) || isSafeUrl(request.resource.data.ogImageUrl, 500)) &&
+        (!('design' in request.resource.data) || (request.resource.data.design is map && request.resource.data.design.keys().size() <= 12)) &&
+        (!('contentOverrides' in request.resource.data) || (request.resource.data.contentOverrides is map && request.resource.data.contentOverrides.keys().size() <= 60)) &&
+        (!('layout' in request.resource.data) || (request.resource.data.layout is map && request.resource.data.layout.keys().size() <= 8)) &&
+        request.resource.data.updatedAt == request.time &&
+        (resource != null || isValidId(settingId));
+      allow delete: if isAdmin();
+    }
+  }
+}
